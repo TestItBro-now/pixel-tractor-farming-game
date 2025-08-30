@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset='UTF-8'>
+<title>Pixel Tractor Farming Game</title>
+<style>
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #1a1a1a;
+  color: #f0f0f0;
+  text-align:center;
+}
+#gameCanvas {
+  border: 2px solid #555;
+  background: #2d5821;
+  image-rendering: pixelated;
+}
+.controls {
+  margin-top: 10px;
+}
+.controls button {
+  width: 60px;
+  height: 60px;
+  margin: 3px;
+  font-size: 20px;
+  background: #444;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+}
+.controls button:hover {
+  background:#666;
+}
+#money {
+  margin-top: 10px;
+  font-size: 20px;
+}
+</style>
+</head>
+<body>
+<h1>Pixel Tractor Farming</h1>
+<canvas id='gameCanvas' width='640' height='480'></canvas>
+<div id='money'>Money: $0</div>
+<div class='controls'>
+<button id='up'>▲</button><br>
+<button id='left'>◄</button>
+<button id='down'>▼</button>
+<button id='right'>►</button><br>
+<button id='plant'>Plant</button>
+<button id='harvest'>Harvest</button>
+</div>
+<script>
+const sproutImg = new Image();
+sproutImg.src = 'data:image/png;base64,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';
+const wheatImg = new Image();
+wheatImg.src = 'data:image/png;base64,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';
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const tileSize = 32;
+const fieldWidth = Math.floor(canvas.width / tileSize);
+const fieldHeight = Math.floor(canvas.height / tileSize);
+
+const fieldColors = [];
+for (let i = 0; i < fieldWidth; i++) {
+  fieldColors[i] = [];
+  for (let j = 0; j < fieldHeight; j++) {
+    const mod = (i * 13 + j * 7) % 4;
+    const base = 70 + mod * 10;
+    const g = 120 + mod * 20;
+    fieldColors[i][j] = `rgb(${base},${g},${base})`;
+  }
+}
+
+let tractor = { x: Math.floor(fieldWidth/2), y: Math.floor(fieldHeight/2) };
+const crops = [];
+const GROWTH_TIME = 7000;
+const MONEY_PER_CROP = 10;
+let money = 0;
+function updateMoney() {
+  document.getElementById('money').textContent = 'Money: $' + money;
+}
+function drawField() {
+  for (let i = 0; i < fieldWidth; i++) {
+    for (let j = 0; j < fieldHeight; j++) {
+      ctx.fillStyle = fieldColors[i][j];
+      ctx.fillRect(i*tileSize, j*tileSize, tileSize, tileSize);
+    }
+  }
+}
+function drawTractor() {
+  const px = tractor.x * tileSize;
+  const py = tractor.y * tileSize;
+  ctx.fillStyle = '#2c2c2c';
+  ctx.fillRect(px + tileSize*0.05, py + tileSize*0.2, tileSize*0.2, tileSize*0.5);
+  ctx.fillRect(px + tileSize*0.75, py + tileSize*0.2, tileSize*0.2, tileSize*0.5);
+  ctx.fillStyle = '#b51a1a';
+  ctx.fillRect(px + tileSize*0.25, py + tileSize*0.15, tileSize*0.5, tileSize*0.7);
+  ctx.fillStyle = '#3a5ba0';
+  ctx.fillRect(px + tileSize*0.3, py + tileSize*0.25, tileSize*0.4, tileSize*0.3);
+}
+function drawCrops() {
+  const now = Date.now();
+  for (const crop of crops) {
+    const age = now - crop.plantTime;
+    if (age >= GROWTH_TIME) {
+      ctx.drawImage(wheatImg, crop.x * tileSize, crop.y * tileSize, tileSize, tileSize);
+    } else {
+      ctx.drawImage(sproutImg, crop.x * tileSize, crop.y * tileSize, tileSize, tileSize);
+    }
+  }
+}
+function render() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawField();
+  drawCrops();
+  drawTractor();
+  requestAnimationFrame(render);
+}
+render();
+function moveTractor(dx, dy) {
+  const nx = tractor.x + dx;
+  const ny = tractor.y + dy;
+  if (nx >= 0 && nx < fieldWidth && ny >= 0 && ny < fieldHeight) {
+    tractor.x = nx;
+    tractor.y = ny;
+  }
+}
+document.getElementById('up').onclick = () => moveTractor(0,-1);
+document.getElementById('down').onclick = () => moveTractor(0,1);
+document.getElementById('left').onclick = () => moveTractor(-1,0);
+document.getElementById('right').onclick = () => moveTractor(1,0);
+document.getElementById('plant').onclick = () => {
+  if (!crops.some(c => c.x === tractor.x && c.y === tractor.y)) {
+    crops.push({ x: tractor.x, y: tractor.y, plantTime: Date.now() });
+  }
+};
+document.getElementById('harvest').onclick = () => {
+  for (let i = 0; i < crops.length; i++) {
+    const crop = crops[i];
+    const age = Date.now() - crop.plantTime;
+    if (crop.x === tractor.x && crop.y === tractor.y && age >= GROWTH_TIME) {
+      crops.splice(i, 1);
+      money += MONEY_PER_CROP;
+      updateMoney();
+      break;
+    }
+  }
+};
+</script>
+</body>
+</html>
